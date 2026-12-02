@@ -1,0 +1,20 @@
+[Unit]
+Description=DeepSeek Harness Web Service for ClawOS
+After=network.target
+
+[Service]
+StandardOutput=append:%h/.clawos/dsh-launch.log
+Type=simple
+WorkingDirectory=__DSH_PROJECT_DIR__
+Environment="DSH_HOME=__DSH_HOME__"
+Environment="COREPACK_HOME=__HOME__/.cache/clawos/corepack"
+Environment="XDG_CACHE_HOME=__HOME__/.cache"
+Environment="PATH=/usr/bin:/bin"
+ExecStart=/usr/bin/pnpm dsh web --no-open --host 127.0.0.1 --port 3080 --trusted-host 127.0.0.1:3001
+Restart=always
+RestartSec=3
+TimeoutStopSec=8
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=default.target

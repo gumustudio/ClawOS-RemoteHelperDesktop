@@ -1,0 +1,366 @@
+/* ============================================================
+   文件总管中性主题 v3.1（修正版） for FileBrowser v2.63
+   经官方 branding.files 通道加载。
+   设计依据：macOS Finder / Win11 Explorer 调研（中性骨架 +
+   accent 极少量），v3.0 修正：
+   1. 原版 `#listing .item[aria-selected=true]` 带 !important
+      （实底 var(--blue) + 白字），中性覆盖必须同权重对抗；
+   2. 原版 `#listing.mosaic .item:hover` 硬黑投影带 !important；
+   3. 列表表头（.item.header）不应被行卡片化；
+   4. 硬编码色改 CSS 变量，body.dark 暗色模式同步适配。
+   布局（v2.63）：NAV（左图标栏）+ MAIN（.breadcrumbs + #listing）
+   ============================================================ */
+
+:root {
+  /* accent：Apple 系统蓝，只用于焦点环等极少数位置 */
+  --blue: #007aff;
+  --dark-blue: #0066d6;
+  --icon-blue: #3f7fbf;
+
+  /* 动作色：中性灰 */
+  --action: #6e6e73;
+
+  /* 背景与表面：Apple 灰阶 */
+  --background: #f5f5f7;
+  --surfacePrimary: #ffffff;
+  --surfaceSecondary: #ececf0;
+  --moon-grey: #f5f5f7;
+
+  /* 文本 */
+  --textPrimary: #86868b;
+  --textSecondary: #1d1d1f;
+
+  /* 分隔与状态 */
+  --divider: rgba(0, 0, 0, 0.07);
+  --hover: rgba(0, 0, 0, 0.045);
+  --borderPrimary: rgba(0, 0, 0, 0.08);
+  --borderSecondary: rgba(0, 0, 0, 0.14);
+}
+
+/* 暗色模式：变量翻转，组件层用变量即可自动适配 */
+:root.dark {
+  --background: #1e1e20;
+  --surfacePrimary: #26262a;
+  --surfaceSecondary: #323236;
+  --moon-grey: #1e1e20;
+  --textPrimary: #98989d;
+  --textSecondary: #f5f5f7;
+  --divider: rgba(255, 255, 255, 0.1);
+  --hover: rgba(255, 255, 255, 0.06);
+  --borderPrimary: rgba(255, 255, 255, 0.1);
+  --borderSecondary: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- 字体 ---------- */
+body,
+.shell,
+#app {
+  font-family: 'Inter', 'system-ui', '-apple-system', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-size: 14px;
+}
+
+/* ---------- 画布统一：整个窗口单一白色（Finder 式），
+     灰色只保留给侧栏，消除 body 灰 / main 白的拼色边条 ---------- */
+body {
+  background: var(--surfacePrimary);
+}
+
+/* ---------- 内容区 ---------- */
+#app main {
+  background: var(--surfacePrimary);
+}
+
+/* ---------- 左侧图标栏（NAV）：Finder 式灰色 vibrancy ---------- */
+#app nav {
+  background: rgba(246, 246, 248, 0.85);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-right: 1px solid var(--borderPrimary);
+}
+
+body.dark #app nav {
+  background: rgba(38, 38, 42, 0.85);
+}
+
+#app nav .action {
+  border-radius: 6px;
+  color: #6e6e73;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+body.dark #app nav .action {
+  color: #98989d;
+}
+
+#app nav .action:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--textSecondary);
+}
+
+body.dark #app nav .action:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+#app nav .action.active,
+#app nav .action[aria-pressed='true'] {
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--textSecondary);
+}
+
+body.dark #app nav .action.active,
+body.dark #app nav .action[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- 面包屑头部 ---------- */
+.breadcrumbs {
+  background: var(--surfacePrimary) !important;
+  border-bottom: 1px solid var(--borderPrimary);
+}
+
+.breadcrumbs .action:hover {
+  background: var(--hover);
+  border-radius: 6px;
+  color: var(--textSecondary);
+}
+
+/* ---------- 文件列表行（排除表头） ---------- */
+#listing .item:not(.header),
+#listing.list .item:not(.header) {
+  border-radius: 6px;
+  transition: background 0.1s ease;
+}
+
+#listing .item:not(.header):hover,
+#listing.list .item:not(.header):hover {
+  background: var(--hover);
+}
+
+/* ---------- 选中态：对抗原版 !important（原为实底蓝+白字） ---------- */
+#listing .item[aria-selected='true'],
+#listing.list .item[aria-selected='true'],
+#listing.mosaic .item[aria-selected='true'] {
+  background: rgba(0, 0, 0, 0.07) !important;
+  color: var(--textSecondary) !important;
+}
+
+:root.dark #listing .item[aria-selected='true'],
+:root.dark #listing.list .item[aria-selected='true'],
+:root.dark #listing.mosaic .item[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 选中态内部文字保持深色（原版 color:var(--iconSecondary)=白） */
+#listing .item[aria-selected='true'] .name,
+#listing .item[aria-selected='true'] span,
+#listing .item[aria-selected='true'] i,
+#listing .item[aria-selected='true'] p {
+  color: var(--textSecondary) !important;
+}
+
+/* 文件夹/文件图标在选中态下保持原色，避免全灰 */
+#listing .item[aria-selected='true'] i,
+#listing .item[aria-selected='true'] img {
+  opacity: 0.9;
+}
+
+/* ---------- 列表表头：还原为通栏灰条，不吃行样式 ---------- */
+#listing.list .item.header {
+  background: var(--background);
+  border-radius: 0;
+  margin: 0;
+  border-bottom: 1px solid var(--borderPrimary);
+}
+
+#listing .header,
+#listing.list .header {
+  color: var(--textPrimary);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* ---------- 马赛克卡片：白卡 + hairline，对抗原版 hover 硬黑投影 !important ---------- */
+#listing.mosaic .item:not(.header) {
+  margin: 0.5em;
+  border-radius: 8px;
+  background: var(--surfacePrimary);
+  border: 1px solid var(--borderPrimary);
+  box-shadow: none;
+  transition: border-color 0.12s ease;
+}
+
+#listing.mosaic .item:not(.header):hover {
+  background: var(--surfacePrimary);
+  border-color: var(--borderSecondary);
+  box-shadow: none !important;
+  transform: none;
+}
+
+#listing.mosaic .item[aria-selected='true'] {
+  background: rgba(0, 0, 0, 0.05) !important;
+  border-color: rgba(0, 0, 0, 0.16);
+}
+
+:root.dark #listing.mosaic .item[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ---------- 按钮：中性为主 ---------- */
+.button {
+  border: 1px solid var(--borderPrimary);
+  border-radius: 6px;
+  padding: 0.5em 1.1em;
+  font-weight: 500;
+  background: var(--surfacePrimary);
+  color: var(--textSecondary);
+  box-shadow: none;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.button:hover {
+  background: var(--hover);
+  border-color: var(--borderSecondary);
+  box-shadow: none;
+  transform: none;
+}
+
+/* 工具条图标按钮 */
+.action {
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+/* ---------- 输入控件 ---------- */
+input,
+textarea,
+select {
+  border-radius: 6px !important;
+  border-color: var(--borderPrimary) !important;
+  background-color: var(--surfacePrimary);
+  color: var(--textSecondary);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(0, 122, 255, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12) !important;
+  outline: none !important;
+}
+
+/* 侧栏搜索框：单色胶囊（原版设计 = 灰色胶囊 + 透明内层 input） */
+#search input,
+.search input {
+  background-color: transparent;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#search #input {
+  background: var(--surfaceSecondary);
+  border-color: transparent;
+  border-radius: 8px;
+}
+
+#search.active #input {
+  background: var(--surfacePrimary);
+  border-bottom-color: var(--borderPrimary);
+  box-shadow: none;
+}
+
+#search input::placeholder,
+.search input::placeholder {
+  color: var(--textPrimary);
+}
+
+/* 搜索结果面板：白底 + 无内卡描边（Spotlight 式纯列表） */
+#search #result {
+  background: var(--surfacePrimary);
+}
+
+#search.active #result {
+  background: var(--surfacePrimary);
+}
+
+#search #result > div > div {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+/* 搜索分类快捷块：原版为实心 var(--blue) 色块 + 白字，
+     改为浅灰底 + 深字（与整体中性基调一致） */
+#search .boxes {
+  border: 1px solid var(--borderPrimary);
+  box-shadow: none;
+  background: var(--surfacePrimary);
+  border-radius: 8px;
+}
+
+#search .boxes > div > div {
+  background: var(--surfaceSecondary);
+  color: var(--textSecondary);
+  border-radius: 6px;
+}
+
+#search .boxes i {
+  color: var(--textPrimary) !important;
+}
+
+#search .boxes p {
+  color: var(--textPrimary);
+}
+
+/* 多选操作条：原版实心 var(--blue)，改为中性深色 */
+#listing #multiple-selection {
+  background-color: rgba(29, 29, 31, 0.96);
+}
+
+/* ---------- 弹窗：白卡 + 大软投影 ---------- */
+.card,
+.prompt,
+.help {
+  border-radius: 12px;
+  border: 1px solid var(--borderPrimary);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+
+body.dark .card,
+body.dark .prompt,
+body.dark .help {
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- 顶部左上角 logo（软盘图标）隐藏 ---------- */
+header img[src*='logo'] {
+  display: none;
+}
+
+/* ---------- 滚动条 ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 132, 0.35) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 132, 0.35);
+  border-radius: 8px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 132, 0.55);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}

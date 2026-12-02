@@ -1,0 +1,7 @@
+[Unit]
+Description=Remote Desktop Watchdog
+ConditionPathIsExecutable=__HOME__/scripts/remote-desktop-watchdog.sh
+
+[Service]
+Type=oneshot
+ExecStart=__HOME__/scripts/remote-desktop-watchdog.sh
